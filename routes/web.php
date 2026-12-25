@@ -8,3 +8,5 @@ Route::get('/', function () {
 });
 
 Route::get('/vehicles', [VehicleController::class, 'index']);
+
+Route::get('/vehicles/{vehicle}', [VehicleController::class, 'show']);
