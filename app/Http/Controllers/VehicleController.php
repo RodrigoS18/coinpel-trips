@@ -4,19 +4,18 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreVehicleRequest;
 use App\Models\Vehicle;
-use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class VehicleController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
-    public function index(): Collection
+    
+    public function index(): View
     {
-        return Vehicle::all();
+        return view('vehicles.index', [
+            'vehicles' => Vehicle::all(),
+        ]);
     }
 
     public function create(): View
