@@ -10,74 +10,45 @@
         <form action="/vehicles" method="POST">
             @csrf
             <h1>Dados do veículo</h1>
-            <label for="name">Nome:</label>
-            <input
-                type="text"
-                id="name"
+            <x-input
                 name="name"
+                label="Nome"
                 maxlength="255"
-                value="{{ old('name') }}"
                 required
-            >
+            />
 
-            @error('name')
-                <p>{{ $message }}</p>
-            @enderror
-
-            <label for="license_plate">Placa:</label>
-            <input
-                type="text"
-                id="license_plate"
+            <x-input
                 name="license_plate"
+                label="Placa"
                 maxlength="8"
-                value="{{ old('license_plate') }}"
                 required
-            >
+            />
 
-            @error('license_plate')
-                <p>{{ $message }}</p>
-            @enderror
-
-            <label for="model">Modelo:</label>
-            <input
-                type="text"
-                id="model"
+            <x-input
                 name="model"
+                label="Modelo"
                 maxlength="255"
-                value="{{ old('model') }}"
                 required
-            >
-            
-            @error('model')
-                <p>{{ $message }}</p>
-            @enderror
+            />
 
-            <label for="capacity">Capacidade de passageiros:</label>
-            <input
-                type="number"
-                id="capacity"
+            <x-input
                 name="capacity"
+                label="Capacidade de passageiros"
+                type="number"
                 min="1"
-                value="{{ old('capacity') }}"
                 required
-            >
+            />
 
-            @error('capacity')
-                <p>{{ $message }}</p>
-            @enderror
+            <fieldset>
+                <legend>Comodidades</legend>
 
-            <label for="has_internet">Tem internet?</label>
-            <input
-                type="checkbox"
-                id="has_internet"
-                name="has_internet"
-                value="1"
-                @checked(old('has_internet'))
-            >
-
-            @error('has_internet')
-                <p>{{ $message }}</p>
-            @enderror
+                @foreach ($amenities as $amenity => $label)
+                    <x-checkbox
+                        :name="$amenity"
+                        :label="$label"
+                    />
+                @endforeach
+            </fieldset>
 
             <button type="submit">
                 Cadastrar
