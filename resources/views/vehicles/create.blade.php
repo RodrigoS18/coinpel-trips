@@ -38,7 +38,34 @@
                 min="1"
                 required
             />
+            <x-input
+                name="chassis"
+                label="Chassi"
+                maxlength="255"
+                required
+            />
 
+            <x-input
+                name="vehicle_type"
+                label="Tipo de veículo"
+                maxlength="255"
+                required
+            />
+
+            <x-input
+                name="seat_type"
+                label="Tipo de assento"
+                maxlength="255"
+                required
+            />
+
+            <x-input
+                name="year"
+                label="Ano"
+                type="number"
+                required
+            />
+            
             <fieldset>
                 <legend>Comodidades</legend>
 

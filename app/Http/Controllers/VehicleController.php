@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreVehicleRequest;
 use App\Models\Vehicle;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -18,34 +19,28 @@ class VehicleController extends Controller
         return Vehicle::all();
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
     public function create(): View
-{
-    return view('vehicles.create', [
-        'amenities' => Vehicle::AMENITIES,
-    ]);
-}
-
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(StoreVehicleRequest $request): array
     {
-       $validated = $request->validated();
-
-       foreach (array_keys(Vehicle::AMENITIES) as $amenity) {
-            $validated[$amenity] = $request->boolean($amenity); 
-        }
-
-        return $validated;
-
+        return view('vehicles.create', [
+            'amenities' => Vehicle::AMENITIES,
+        ]);
     }
 
-    /**
-     * Display the specified resource.
-     */
+    public function store(StoreVehicleRequest $request): RedirectResponse
+    {
+        $validated = $request->validated();
+
+        // Checkboxes desmarcados não são enviados pelo formulário.
+        foreach (array_keys(Vehicle::AMENITIES) as $amenity) {
+            $validated[$amenity] = $request->boolean($amenity);
+        }
+
+        $vehicle = Vehicle::create($validated);
+
+        return redirect('/vehicles')
+            ->with('success', "Veículo {$vehicle->name} cadastrado com sucesso!");
+    }
+
     public function show(Vehicle $vehicle): Vehicle
     {
         return $vehicle;
