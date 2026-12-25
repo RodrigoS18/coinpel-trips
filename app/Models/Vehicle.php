@@ -6,6 +6,16 @@ use Illuminate\Database\Eloquent\Model;
 
 class Vehicle extends Model
 {
+    public const AMENITIES = [
+        'has_internet' => 'Internet',
+        'has_air_conditioning' => 'Ar-condicionado',
+        'has_toilet' => 'Banheiro',
+        'has_power_outlet' => 'Tomadas',
+        'has_heating' => 'Aquecimento',
+        'has_fridge' => 'Frigobar',
+        'has_video' => 'Vídeo',
+    ];
+    
     protected $fillable = [
         'name', 
         'license_plate', 

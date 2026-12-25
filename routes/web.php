@@ -9,4 +9,8 @@ Route::get('/', function () {
 
 Route::get('/vehicles', [VehicleController::class, 'index']);
 
+Route::get('/vehicles/create', [VehicleController::class, 'create']);
+
 Route::get('/vehicles/{vehicle}', [VehicleController::class, 'show']);
+
+Route::post('/vehicles', [VehicleController::class, 'store']);
