@@ -9,7 +9,7 @@
     <main>
         <h1>Dados do veículo</h1>
 
-        <form action="/vehicles" method="POST">
+        <form action="{{ route('vehicles.store') }}" method="POST">
             @csrf
 
             @include('vehicles._form')

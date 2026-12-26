@@ -28,7 +28,7 @@ class VehicleController extends Controller
     {
         $vehicle = Vehicle::create($request->validated());
 
-        return redirect('/vehicles')
+        return redirect()->route('vehicles.index')
             ->with('success', "Veículo {$vehicle->name} cadastrado com sucesso!");
     }
 
@@ -49,7 +49,7 @@ class VehicleController extends Controller
     {
         $vehicle->update($request->validated());
 
-        return redirect('/vehicles')
+        return redirect()->route('vehicles.index')
             ->with('success', "Veículo {$vehicle->name} editado com sucesso!");
     }
 
@@ -57,7 +57,7 @@ class VehicleController extends Controller
     {
         $vehicle->delete();
 
-        return redirect('/vehicles')
-            ->with('success', "Veículo {$vehicle->name} excluido com sucesso!");
+        return redirect()->route('vehicles.index')
+            ->with('success', "Veículo {$vehicle->name} excluído com sucesso!");
     }
 }

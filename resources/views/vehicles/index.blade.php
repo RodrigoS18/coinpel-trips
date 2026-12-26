@@ -10,7 +10,7 @@
         <header>
             <h1>Veículos</h1>
 
-            <a href="/vehicles/create">
+            <a href="{{ route('vehicles.create')}}">
                 Cadastrar veículo
             </a>
         </header>
@@ -40,16 +40,16 @@
                         <td>{{ $vehicle->capacity }}</td>
                         <td>{{ $vehicle->year }}</td>
                         <td>
-                            <a href="/vehicles/{{ $vehicle->id }}">
+                            <a href="{{route('vehicles.show', $vehicle)}}">
                                 Visualizar
                             </a>
 
-                            <a href="/vehicles/{{ $vehicle->id }}/edit">
+                            <a href="{{route('vehicles.edit', $vehicle)}}">
                                 Editar
                             </a>
 
                             <form
-                                action="/vehicles/{{ $vehicle->id }}"
+                                action="{{ route('vehicles.destroy', $vehicle)}}"
                                 method="POST"
                                 onsubmit="return confirm('Tem certeza de que deseja excluir este veículo?')"
                             >

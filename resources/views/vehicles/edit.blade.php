@@ -9,7 +9,7 @@
     <main>
         <h1>Editar veículo — {{ $vehicle->name }}</h1>
 
-        <form action="/vehicles/{{ $vehicle->id }}" method="POST">
+        <form action="{{route('vehicles.update', $vehicle)}}" method="POST">
             @csrf
             @method('PUT')
 
@@ -19,7 +19,7 @@
                 Salvar alterações
             </button>
 
-            <a href="/vehicles">Cancelar</a>
+            <a href="{{ route('vehicles.index') }}">Cancelar</a>
         </form>
     </main>
 </body>
