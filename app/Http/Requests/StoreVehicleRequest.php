@@ -35,7 +35,7 @@ class StoreVehicleRequest extends FormRequest
         ];
 
         foreach (array_keys(Vehicle::AMENITIES) as $amenity) {
-            $rules[$amenity] = ['sometimes', 'boolean'];
+            $rules[$amenity] = ['required', 'boolean'];
         }
 
         return $rules;

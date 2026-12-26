@@ -43,6 +43,23 @@
                             <a href="/vehicles/{{ $vehicle->id }}">
                                 Visualizar
                             </a>
+
+                            <a href="/vehicles/{{ $vehicle->id }}/edit">
+                                Editar
+                            </a>
+
+                            <form
+                                action="/vehicles/{{ $vehicle->id }}"
+                                method="POST"
+                                onsubmit="return confirm('Tem certeza de que deseja excluir este veículo?')"
+                            >
+                                @csrf
+                                @method('DELETE')
+
+                                <button type="submit">
+                                    Excluir
+                                </button>
+                            </form>
                         </td>
                     </tr>
                 @empty

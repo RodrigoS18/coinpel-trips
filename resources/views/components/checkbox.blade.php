@@ -5,6 +5,8 @@
 ])
 
 <div>
+    <input type="hidden" name="{{ $name }}" value="0">
+    
     <input
         type="checkbox"
         id="{{ $name }}"
