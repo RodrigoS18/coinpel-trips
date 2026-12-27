@@ -1,0 +1,30 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+
+class Driver extends Model
+{
+    protected $fillable = [
+        'name',
+        'birth_date',
+        'registration_number',
+        'cpf',
+        'rg',
+
+        'zip_code',
+        'street',
+        'address_number',
+        'city',
+        'state',
+
+        'email',
+        'phone',
+
+        'has_driver_license',
+        'license_category',
+        'license_number',
+        'license_expiration_date',
+    ];
+}
