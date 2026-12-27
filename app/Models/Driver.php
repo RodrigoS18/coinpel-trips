@@ -6,6 +6,8 @@ use Illuminate\Database\Eloquent\Model;
 
 class Driver extends Model
 {
+    public const MAX_PHOTO_SIZE_MB = 4;
+
     protected $fillable = [
         'name',
         'birth_date',

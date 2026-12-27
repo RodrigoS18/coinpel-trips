@@ -35,7 +35,7 @@ class UpdateDriverRequest extends StoreDriverRequest
 
         $rules['license_number'] = [
             'nullable',
-            'required_if:has_driver_license,1',
+            'required_if_accepted:has_driver_license',
             'string',
             'max:255',
             Rule::unique('drivers', 'license_number')->ignore($driver),

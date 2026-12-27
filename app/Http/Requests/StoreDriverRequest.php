@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Models\Driver;
 use Illuminate\Foundation\Http\FormRequest;
 
 class StoreDriverRequest extends FormRequest
@@ -48,14 +49,14 @@ class StoreDriverRequest extends FormRequest
 
             'license_category' => [
                 'nullable',
-                'required_if:has_driver_license,1',
+                'required_if_accepted:has_driver_license',
                 'string',
                 'max:255',
             ],
 
             'license_number' => [
                 'nullable',
-                'required_if:has_driver_license,1',
+                'required_if_accepted:has_driver_license',
                 'string',
                 'max:255',
                 'unique:drivers,license_number',
@@ -63,7 +64,7 @@ class StoreDriverRequest extends FormRequest
 
             'license_expiration_date' => [
                 'nullable',
-                'required_if:has_driver_license,1',
+                'required_if_accepted:has_driver_license',
                 'date',
             ],
 
@@ -72,7 +73,7 @@ class StoreDriverRequest extends FormRequest
                 'nullable',
                 'image',
                 'mimes:jpg,jpeg,png,webp',
-                'max:2048',
+                'max:'.(Driver::MAX_PHOTO_SIZE_MB * 1024),
             ],
         ];
     }

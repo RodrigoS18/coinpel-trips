@@ -6,12 +6,61 @@ use App\Http\Requests\StoreDriverRequest;
 use App\Http\Requests\UpdateDriverRequest;
 use App\Models\Driver;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
+use League\Flysystem\FilesystemException;
+use RuntimeException;
+use Symfony\Component\HttpFoundation\StreamedResponse;
+use Throwable;
 
 class DriverController extends Controller
 {
+    private function saveDriver(StoreDriverRequest $request, Driver $driver): void
+    {
+        DB::transaction(function () use ($request, $driver) {
+            $this->handleProfilePhoto($request, $driver);
+
+            try {
+                if (! $driver->save()) {
+                    throw new RuntimeException(
+                        'Não foi possível salvar o motorista.'
+                    );
+                }
+            } catch (Throwable $exception) {
+                // Remove apenas a nova fotografia se a gravação falhar.
+                if ($request->hasFile('profile_photo')) {
+                    $this->deleteProfilePhoto($driver->profile_photo_path);
+                }
+
+                throw $exception;
+            }
+        });
+    }
+
+    private function deleteProfilePhoto(?string $photoPath): bool
+    {
+        if (! $photoPath) {
+            return true;
+        }
+
+        try {
+            $deleted = Storage::disk('local')->delete($photoPath);
+
+            if (! $deleted) {
+                Log::warning('Falha ao remover fotografia de motorista.');
+            }
+
+            return $deleted;
+        } catch (FilesystemException $exception) {
+            Log::error('Erro de armazenamento ao remover fotografia.');
+
+            return false;
+        }
+    }
+
     public function index(): View
     {
         return view('drivers.index', [
@@ -31,9 +80,7 @@ class DriverController extends Controller
         $driver = new Driver;
         $driver->fill($validated);
 
-        $this->handleProfilePhoto($request, $driver);
-
-        $driver->save();
+        $this->saveDriver($request, $driver);
 
         return redirect()->route('drivers.index')
             ->with('success', "Motorista {$driver->name} cadastrado com sucesso!");
@@ -60,13 +107,15 @@ class DriverController extends Controller
 
         $driver->fill($validated);
 
-        $this->handleProfilePhoto($request, $driver);
-
-        $driver->save();
+        $this->saveDriver($request, $driver);
 
         // Remove a foto anterior somente após persistir a nova.
-        if ($oldPhoto && $driver->wasChanged('profile_photo_path')) {
-            Storage::disk('local')->delete($oldPhoto);
+        if (
+            $driver->wasChanged('profile_photo_path')
+            && ! $this->deleteProfilePhoto($oldPhoto)
+        ) {
+            return redirect()->route('drivers.index')
+                ->with('error', 'Motorista atualizado, mas houve uma falha ao remover a fotografia anterior.');
         }
 
         return redirect()->route('drivers.index')
@@ -83,8 +132,9 @@ class DriverController extends Controller
                 ->with('error', 'Não foi possível excluir o motorista.');
         }
 
-        if ($photoPath) {
-            Storage::disk('local')->delete($photoPath);
+        if (! $this->deleteProfilePhoto($photoPath)) {
+            return redirect()->route('drivers.index')
+                ->with('error', 'Motorista excluído, mas houve uma falha ao remover a fotografia.');
         }
 
         return redirect()->route('drivers.index')
@@ -106,5 +156,19 @@ class DriverController extends Controller
         }
 
         $driver->profile_photo_path = $path;
+    }
+
+    public function photo(Driver $driver): StreamedResponse
+    {
+        abort_unless(auth()->check(), 403);
+
+        $photoPath = $driver->profile_photo_path;
+        $disk = Storage::disk('local');
+
+        abort_unless($photoPath && $disk->exists($photoPath), 404);
+
+        return $disk->response($photoPath, null, [
+            'Cache-Control' => 'private, no-store',
+        ]);
     }
 }

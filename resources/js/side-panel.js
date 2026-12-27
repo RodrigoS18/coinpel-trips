@@ -49,7 +49,7 @@ function enablePanel(panel) {
         cancelRequest();
         const request = new AbortController();
         pending = request;
-        status.textContent = 'Carregando formulário…';
+        status.textContent = 'Carregando…';
 
         try {
             const response = await fetch(url, {
@@ -67,25 +67,37 @@ function enablePanel(panel) {
 
             const page = new DOMParser().parseFromString(html, 'text/html');
             const body = page.querySelector('[data-panel-body]');
-            if (!body) throw new Error('Formulário ausente na página.');
+            if (!body) throw new Error('Conteúdo do painel ausente na página.');
 
+            // Uma edição iniciada nos detalhes tem sua própria entrada no histórico.
+            // Guarde o controle de origem antes de substituir o conteúdo do diálogo.
+            const nested = panel.open;
+            if (nested && !fromHistory) {
+                history.replaceState({ sidePanel: true, focusId: document.activeElement.id, scroll: panel.scrollTop }, '');
+            }
             container.replaceChildren(body);
-            panel.showModal();
+            body.dispatchEvent(new CustomEvent('panel:loaded', { bubbles: true }));
+            if (!nested) panel.showModal();
             panel.scrollTop = 0;
             document.title = page.title || originalTitle;
 
             // A URL do formulário passa a ser a referência para o envio tradicional.
             // Se outro clique substituiu um Avançar ainda pendente, reutilizamos a entrada.
             if (!fromHistory) {
-                if (history.state?.sidePanel) {
+                if (history.state?.sidePanel && !nested) {
                     history.replaceState({ sidePanel: true }, '', url);
                 } else {
                     history.pushState({ sidePanel: true }, '', url);
                 }
             }
 
-            const focus = body.querySelector('[aria-invalid="true"]') || body.querySelector('#panel-title');
+            // Os atalhos de edição usam fragmentos que funcionam também sem JS.
+            const target = history.state?.focusId || location.hash.slice(1);
+            const focus = body.querySelector('[aria-invalid="true"]')
+                || panel.querySelector('#' + CSS.escape(target || 'panel-title'))
+                || body.querySelector('#panel-title');
             focus?.focus();
+            if (fromHistory && history.state?.scroll != null) panel.scrollTop = history.state.scroll;
         } catch (error) {
             // Um cancelamento intencional nunca deve navegar para a URL antiga.
             if (request.signal.aborted || error.name === 'AbortError') return;
@@ -123,9 +135,10 @@ function enablePanel(panel) {
         event.preventDefault();
         const menu = link.closest('[data-row-actions]');
         // Editar fica oculto ao fechar o menu. O foco deve voltar aos três pontos.
-        returnFocus = menu?.querySelector('summary') || link;
+        const trigger = menu?.querySelector('summary') || link;
+        if (!panel.open) returnFocus = trigger;
         if (menu) menu.open = false;
-        returnFocus.focus({ preventScroll: true });
+        trigger.focus({ preventScroll: true });
         openPanel(link.href);
     });
 
@@ -140,6 +153,7 @@ function enablePanel(panel) {
 
     window.addEventListener('popstate', (event) => {
         if (event.state?.sidePanel) {
+            closing = false;
             openPanel(location.href, true);
         } else if (panel.open || pending || closing) {
             restorePage();

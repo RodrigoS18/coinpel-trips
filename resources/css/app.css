@@ -43,6 +43,9 @@
     --shadow-control: 0 0 8px #0000001a;
     --shadow-action: 0 0 10px #00000026;
     --shadow-panel: -6px 0 23px #00000026;
+    --shadow-card: 0 0 13px #0000001a;
+    --spacing-avatar: 77px;
+    --spacing-portrait: 137px;
 }
 
 @layer base {
@@ -131,11 +134,11 @@
     }
 
     /* O menu fica acima do link estendido, inclusive quando cobre a próxima linha. */
-    .vehicle-row [data-row-actions] {
+    :is(.vehicle-row, .driver-card) [data-row-actions] {
         @apply relative z-10;
     }
 
-    .vehicle-row [data-row-actions][open] {
+    :is(.vehicle-row, .driver-card) [data-row-actions][open] {
         @apply z-20;
     }
 
@@ -159,7 +162,37 @@
         @apply mx-auto;
     }
 
+    .driver-card .row-action {
+        @apply px-3;
+    }
+
+    .driver-card [data-action-list] {
+        width: 164px;
+    }
+
+    [data-license-fields] {
+        display: contents;
+    }
+
+    /* A seleção também controla a visibilidade quando o JavaScript está desativado. */
+    [data-driver-form]:has(#has_driver_license option[value="0"]:checked) [data-license-fields] {
+        display: none;
+    }
+
+    .driver-fields {
+        @apply grid min-w-0 grid-cols-1 gap-7;
+    }
+
+    .driver-fields legend {
+        @apply mb-5 font-medium;
+    }
+
+    .driver-fields input[type="date"] {
+        @apply min-w-0;
+    }
+
     [data-action-list] {
+        width: 155px;
         top: calc(50% + 14px);
     }
 

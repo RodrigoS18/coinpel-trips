@@ -1,7 +1,7 @@
 @php
     $modules = [
         ['label' => 'Clientes', 'icon' => 'clients'],
-        ['label' => 'Motoristas', 'icon' => 'drivers'],
+        ['label' => 'Motoristas', 'icon' => 'drivers', 'route' => 'drivers'],
         ['label' => 'Estatísticas', 'icon' => 'statistics'],
         ['label' => 'Veículos', 'icon' => 'bus', 'route' => 'vehicles'],
         ['label' => 'Viagens', 'icon' => 'bus', 'document' => true],

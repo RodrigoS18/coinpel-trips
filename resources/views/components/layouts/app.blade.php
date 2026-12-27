@@ -42,7 +42,7 @@
                 </span>
             </button>
             <noscript>
-                <a href="{{ url('/') }}" class="grid size-12 place-items-center text-sm">Início</a>
+                <a href="#modules" class="grid size-12 place-items-center text-sm">Menu</a>
             </noscript>
             <img src="{{ asset('images/coinpel.png') }}" alt="Coinpel" width="72" class="justify-self-center">
             <button
@@ -76,8 +76,20 @@
                 </p>
             @endif
 
+            @if (session('error'))
+                <p role="alert" class="mb-5 rounded-control bg-red-50 p-3 wrap-anywhere text-red-900">
+                    {{ session('error') }}
+                </p>
+            @endif
+
             {{ $slot }}
         </main>
+        <noscript>
+            <nav id="modules" aria-label="Módulos" class="flex justify-evenly bg-primary text-white lg:hidden">
+                <a href="{{ route('vehicles.index') }}" class="p-4">Veículos</a>
+                <a href="{{ route('drivers.index') }}" class="p-4">Motoristas</a>
+            </nav>
+        </noscript>
     </div>
 
     <x-side-panel />
