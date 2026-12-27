@@ -27,7 +27,7 @@ class StoreVehicleRequest extends FormRequest
             'name' => ['required', 'string', 'max:255', 'unique:vehicles,name'],
             'license_plate' => ['required', 'string', 'max:8', 'unique:vehicles,license_plate'],
             'model' => ['required', 'string', 'max:255'],
-            'capacity' => ['required', 'integer', 'min:1'],
+            'capacity' => ['required', 'integer', 'min:1', 'max:' . Vehicle::MAX_CAPACITY],
             'chassis' => ['required', 'string', 'max:255'],
             'vehicle_type' => ['required', 'string', 'max:255'],
             'seat_type' => ['required', 'string', 'max:255'],

@@ -5,9 +5,9 @@
     'value' => null,
 ])
 
-<div>
-    <label for="{{ $name }}">
-        {{ $label }}
+<div class="min-w-0">
+    <label for="{{ $name }}" class="mb-2.5 block text-sm text-data">
+        {{ $label }}:
     </label>
 
     <input
@@ -15,10 +15,17 @@
         id="{{ $name }}"
         name="{{ $name }}"
         value="{{ old($name, $value) }}"
-        {{ $attributes }}
+        @error($name)
+            aria-invalid="true"
+            aria-describedby="{{ $name }}-error"
+        @enderror
+        {{ $attributes->class([
+            'min-h-11 w-full rounded-control border border-divider px-5',
+            'aria-invalid:border-red-600 lg:min-h-control lg:text-sm',
+        ]) }}
     >
 
     @error($name)
-        <p>{{ $message }}</p>
+        <p id="{{ $name }}-error" class="mt-1 text-sm text-red-700">{{ $message }}</p>
     @enderror
 </div>
