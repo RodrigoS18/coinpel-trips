@@ -1,10 +1,15 @@
 import './bootstrap';
+import './side-panel';
 
 const openNavigation = document.getElementById('open-navigation');
 const navigation = document.getElementById('mobile-navigation');
 
-if (openNavigation && navigation) {
+if (openNavigation && navigation?.showModal) {
+    openNavigation.hidden = false;
     openNavigation.addEventListener('click', () => navigation.showModal());
+
+    // O botão pode não receber foco ao ser acionado por toque.
+    navigation.addEventListener('close', () => openNavigation.focus({ preventScroll: true }));
 
     // O painel ocupa toda a altura e fica encostado à esquerda.
     navigation.addEventListener('click', (event) => {
@@ -23,6 +28,17 @@ if (openNavigation && navigation) {
 const actions = document.querySelectorAll('[data-row-actions]');
 
 for (const menu of actions) {
+    const trigger = menu.querySelector('summary');
+
+    // Alguns navegadores enviam a tecla ao summary sem abrir o menu.
+    // Evitamos a ação padrão para que cada tecla alterne o menu uma única vez.
+    trigger.addEventListener('keydown', (event) => {
+        if (event.key !== 'Enter' && event.key !== ' ') return;
+
+        event.preventDefault();
+        if (!event.repeat) menu.open = !menu.open;
+    });
+
     menu.addEventListener('toggle', () => {
         menu.classList.remove('opens-up');
 

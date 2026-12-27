@@ -25,17 +25,34 @@
             </div>
         </aside>
 
-        <header class="flex items-center justify-between gap-3 bg-primary px-gutter py-2 text-white lg:hidden">
-            <img src="{{ asset('images/coinpel.png') }}" alt="Coinpel" width="72">
-            <span class="font-navigation">{{ $title }}</span>
+        <header class="grid h-16 grid-cols-[48px_1fr_48px] items-center bg-primary px-2 text-white lg:hidden">
             <button
                 id="open-navigation"
+                hidden
                 type="button"
+                aria-label="Abrir menu de navegação"
                 aria-haspopup="dialog"
                 aria-controls="mobile-navigation"
-                class="min-h-11 rounded-control border border-white/60 px-3 focus-visible:outline-white"
+                class="grid size-12 place-items-center rounded-control hover:bg-white/10 focus-visible:outline-white"
             >
-                Menu
+                <span aria-hidden="true" class="grid w-6 gap-1.5">
+                    <span class="h-0.5 rounded-full bg-current"></span>
+                    <span class="h-0.5 rounded-full bg-current"></span>
+                    <span class="h-0.5 rounded-full bg-current"></span>
+                </span>
+            </button>
+            <noscript>
+                <a href="{{ url('/') }}" class="grid size-12 place-items-center text-sm">Início</a>
+            </noscript>
+            <img src="{{ asset('images/coinpel.png') }}" alt="Coinpel" width="72" class="justify-self-center">
+            <button
+                type="button"
+                disabled
+                aria-label="Notificações indisponíveis"
+                title="Notificações em desenvolvimento"
+                class="grid size-12 place-items-center opacity-70"
+            >
+                <img src="{{ asset('images/notifications.svg') }}" alt="" class="brightness-0 invert">
             </button>
         </header>
 
@@ -62,5 +79,7 @@
             {{ $slot }}
         </main>
     </div>
+
+    <x-side-panel />
 </body>
 </html>

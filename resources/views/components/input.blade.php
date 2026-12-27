@@ -6,8 +6,8 @@
 ])
 
 <div class="min-w-0">
-    <label for="{{ $name }}" class="mb-1.5 block text-sm">
-        {{ $label }}
+    <label for="{{ $name }}" class="mb-2.5 block text-sm text-data">
+        {{ $label }}:
     </label>
 
     <input
@@ -19,7 +19,10 @@
             aria-invalid="true"
             aria-describedby="{{ $name }}-error"
         @enderror
-        {{ $attributes->class('min-h-control w-full rounded-control border border-divider px-3 aria-invalid:border-red-600') }}
+        {{ $attributes->class([
+            'min-h-11 w-full rounded-control border border-divider px-5',
+            'aria-invalid:border-red-600 lg:min-h-control lg:text-sm',
+        ]) }}
     >
 
     @error($name)

@@ -45,20 +45,22 @@
                 <tr class="vehicle-row">
                     @foreach ($columns as $field => $label)
                         <td class="min-w-0 wrap-anywhere">
-                            <span aria-hidden="true" class="block text-sm font-normal text-muted md:hidden">
+                            <span aria-hidden="true" class="block text-sm font-normal text-data md:hidden">
                                 {{ $label }}
                             </span>
-                            {{ $vehicle->{$field} }}
+                            @if ($field === 'name')
+                                {{-- O link cobre a linha por CSS e mantém a navegação nativa por teclado. --}}
+                                <a href="{{ route('vehicles.show', $vehicle) }}" class="vehicle-link">
+                                    <span class="sr-only">Ver detalhes de </span>{{ $vehicle->name }}
+                                </a>
+                            @else
+                                {{ $vehicle->{$field} }}
+                            @endif
                         </td>
                     @endforeach
                     <td class="text-center max-md:absolute max-md:top-4 max-md:right-0">
                         <x-row-actions :label="'Ações de ' . $vehicle->name">
-                            <a href="{{ route('vehicles.show', $vehicle) }}" class="row-action">
-                                <img src="{{ asset('images/search.svg') }}" alt="">
-                                Visualizar
-                            </a>
-
-                            <a href="{{ route('vehicles.edit', $vehicle) }}" class="row-action">
+                            <a href="{{ route('vehicles.edit', $vehicle) }}" data-panel-open class="row-action">
                                 <img src="{{ asset('images/edit.svg') }}" alt="">
                                 Editar veículo
                             </a>
@@ -71,6 +73,12 @@
                                 @csrf
                                 @method('DELETE')
 
+                                <noscript>
+                                    <label class="flex min-h-11 items-center gap-1 bg-white px-1 text-sm">
+                                        <input type="checkbox" required>
+                                        Confirmar exclusão
+                                    </label>
+                                </noscript>
                                 <button type="submit" class="row-action">
                                     <img src="{{ asset('images/delete.svg') }}" alt="">
                                     Excluir veículo

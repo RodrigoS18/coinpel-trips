@@ -15,6 +15,8 @@ class Vehicle extends Model
         'has_fridge' => 'Frigobar',
         'has_video' => 'Vídeo',
     ];
+
+    public const MAX_CAPACITY = 100;
     
     protected $fillable = [
         'name', 

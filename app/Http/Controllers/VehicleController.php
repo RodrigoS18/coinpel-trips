@@ -32,9 +32,12 @@ class VehicleController extends Controller
             ->with('success', "Veículo {$vehicle->name} cadastrado com sucesso!");
     }
 
-    public function show(Vehicle $vehicle): Vehicle
+    public function show(Vehicle $vehicle): View
     {
-        return $vehicle;
+        return view('vehicles.show', [
+            'vehicle' => $vehicle,
+            'amenities' => Vehicle::AMENITIES,
+        ]);
     }
 
     public function edit(Vehicle $vehicle): View

@@ -1,9 +1,9 @@
 @props(['title', 'createUrl', 'searchPlaceholder'])
 
-<header class="flex flex-wrap items-start gap-2.5 md:min-h-[51px]">
-    <h1 class="sr-only">{{ $title }}</h1>
+<header class="flex flex-wrap items-start gap-3 lg:min-h-[51px] lg:gap-2.5">
+    <h1 class="w-full text-xl font-medium text-heading lg:sr-only">{{ $title }}</h1>
 
-    <a href="{{ $createUrl }}" class="primary-button flex-1 max-sm:px-3 sm:min-w-[174px] sm:flex-none">
+    <a href="{{ $createUrl }}" data-panel-open class="primary-button flex-1 max-lg:min-h-12 max-lg:px-2 md:flex-none lg:min-w-[174px]">
         {{ $slot }}
     </a>
 
@@ -12,7 +12,7 @@
         type="button"
         disabled
         title="Filtros em desenvolvimento"
-        class="min-h-11 w-28 rounded-control bg-white font-medium text-muted shadow-control sm:min-h-control"
+        class="min-h-12 w-1/3 max-w-28 rounded-control bg-white font-medium text-muted shadow-control lg:min-h-control"
     >
         Filtrar
     </button>
@@ -35,7 +35,7 @@
             disabled
             aria-label="Notificações indisponíveis"
             title="Notificações em desenvolvimento"
-            class="opacity-60 grayscale"
+            class="hidden opacity-60 grayscale lg:block"
         >
             <img src="{{ asset('images/notifications.svg') }}" alt="">
         </button>
