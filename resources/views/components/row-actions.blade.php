@@ -9,7 +9,7 @@
     </summary>
 
     <div
-        class="absolute right-1.5 z-10 grid w-[155px] max-md:divide-y max-md:divide-divider
+        class="absolute right-1.5 z-10 grid max-md:divide-y max-md:divide-divider
             max-md:rounded-control max-md:bg-white max-md:shadow-action md:gap-[9px]"
         data-action-list
     >
