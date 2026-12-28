@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Vehicle extends Model
 {
@@ -17,19 +18,24 @@ class Vehicle extends Model
     ];
 
     public const MAX_CAPACITY = 100;
-    
+
+    public function trips(): HasMany
+    {
+        return $this->hasMany(Trip::class);
+    }
+
     protected $fillable = [
-        'name', 
-        'license_plate', 
-        'model', 
-        'chassis', 
+        'name',
+        'license_plate',
+        'model',
+        'chassis',
         'capacity',
         'vehicle_type',
-        'seat_type', 
-        'year', 
-        'has_internet', 
-        'has_air_conditioning', 
-        'has_toilet', 
+        'seat_type',
+        'year',
+        'has_internet',
+        'has_air_conditioning',
+        'has_toilet',
         'has_power_outlet',
         'has_heating',
         'has_fridge',
