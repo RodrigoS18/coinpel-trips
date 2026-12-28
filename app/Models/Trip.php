@@ -17,6 +17,15 @@ class Trip extends Model
 
     public const STATUS_CANCELLED = 'cancelled';
 
+    public const TYPES = [
+        'Turismo',
+        'Escolar',
+        'Faculdade',
+        'Negócios',
+        'Eventos',
+        'Outros',
+    ];
+
     public function driver(): BelongsTo
     {
         return $this->belongsTo(Driver::class);

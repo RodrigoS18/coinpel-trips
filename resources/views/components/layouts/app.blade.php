@@ -88,6 +88,7 @@
             <nav id="modules" aria-label="Módulos" class="flex justify-evenly bg-primary text-white lg:hidden">
                 <a href="{{ route('vehicles.index') }}" class="p-4">Veículos</a>
                 <a href="{{ route('drivers.index') }}" class="p-4">Motoristas</a>
+                <a href="{{ route('trips.index') }}" class="p-4">Viagens</a>
             </nav>
         </noscript>
     </div>

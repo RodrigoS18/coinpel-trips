@@ -33,6 +33,9 @@
     --color-placeholder: #bdbdbd;
     --color-divider: #e5e5e5;
     --color-on-primary: #f3f3f3;
+    --color-trip-progress: #f2c94c;
+    --color-trip-completed: #6fcf97;
+    --color-trip-cancelled: #eb5757;
 
     --spacing-sidebar: 188px;
     --spacing-panel: 430px;
@@ -120,25 +123,25 @@
         @apply md:px-2 xl:pl-[30px];
     }
 
-    .vehicle-row {
+    .vehicle-row, .trip-row {
         @apply relative border-b border-divider text-data transition-colors hover:bg-primary/5
             hover:text-body focus-within:text-body md:h-row contrast-more:text-body motion-reduce:transition-none;
     }
 
-    .vehicle-link::after {
+    .vehicle-link::after, .trip-link::after {
         @apply absolute inset-0 cursor-pointer content-[''];
     }
 
-    .vehicle-link:focus-visible::after {
+    .vehicle-link:focus-visible::after, .trip-link:focus-visible::after {
         @apply outline-2 -outline-offset-2 outline-primary;
     }
 
     /* O menu fica acima do link estendido, inclusive quando cobre a próxima linha. */
-    :is(.vehicle-row, .driver-card) [data-row-actions] {
+    :is(.vehicle-row, .trip-row, .driver-card) [data-row-actions] {
         @apply relative z-10;
     }
 
-    :is(.vehicle-row, .driver-card) [data-row-actions][open] {
+    :is(.vehicle-row, .trip-row, .driver-card) [data-row-actions][open] {
         @apply z-20;
     }
 
@@ -168,6 +171,33 @@
 
     .driver-card [data-action-list] {
         width: 164px;
+    }
+
+    .trip-row [data-action-list] {
+        width: 186px;
+    }
+
+    .trip-table :is(th, td) {
+        @apply min-w-0 wrap-anywhere;
+    }
+
+    .trip-table :is(th, td):not(:last-child) {
+        @apply xl:pr-2 xl:pl-4 2xl:pl-[30px];
+    }
+
+    .trip-table th {
+        @apply font-normal text-heading;
+    }
+
+    .trip-table :is(th, td):first-child {
+        @apply xl:pl-[30px];
+    }
+
+    /* As nove colunas viram um cartão antes de faltar espaço para a rota. */
+    @variant max-xl {
+        .trip-row {
+            @apply grid h-auto grid-cols-2 gap-3 py-5;
+        }
     }
 
     [data-license-fields] {

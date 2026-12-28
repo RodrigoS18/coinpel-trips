@@ -7,6 +7,7 @@ use App\Models\Trip;
 use App\Models\Vehicle;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
 
 class StoreTripRequest extends FormRequest
@@ -21,7 +22,7 @@ class StoreTripRequest extends FormRequest
         return [
             // Identificação da viagem
             'name' => ['required', 'string', 'max:255'],
-            'trip_type' => ['required', 'string', 'max:255'],
+            'trip_type' => ['required', 'string', Rule::in(Trip::TYPES)],
 
             // Itinerário
             'origin' => ['required', 'string', 'max:255'],
