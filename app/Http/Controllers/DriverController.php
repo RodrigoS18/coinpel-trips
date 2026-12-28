@@ -130,7 +130,7 @@ class DriverController extends Controller
         try {
             $deleted = $driver->delete();
         } catch (QueryException $exception) {
-            if ((string) $exception->getCode() !== '23503') {
+            if (! in_array((string) $exception->getCode(), ['23001', '23503'], true)) {
                 throw $exception;
             }
 
