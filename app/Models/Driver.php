@@ -3,10 +3,16 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Driver extends Model
 {
     public const MAX_PHOTO_SIZE_MB = 4;
+
+    public function trips(): HasMany
+    {
+        return $this->hasMany(Trip::class);
+    }
 
     protected $fillable = [
         'name',

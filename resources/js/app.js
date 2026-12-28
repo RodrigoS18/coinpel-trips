@@ -1,6 +1,7 @@
 import './bootstrap';
 import './side-panel';
 import './driver-form';
+import './trip-form';
 
 const openNavigation = document.getElementById('open-navigation');
 const navigation = document.getElementById('mobile-navigation');

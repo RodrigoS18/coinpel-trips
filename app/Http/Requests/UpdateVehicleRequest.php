@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Validator;
 
 class UpdateVehicleRequest extends StoreVehicleRequest
 {
@@ -27,5 +28,30 @@ class UpdateVehicleRequest extends StoreVehicleRequest
         ];
 
         return $rules;
+    }
+
+    public function after(): array
+    {
+        return [
+            function (Validator $validator) {
+                if ($validator->errors()->isNotEmpty()) {
+                    return;
+                }
+
+                $vehicle = $this->route('vehicle');
+
+                $hasConflict = $vehicle->trips()
+                    ->ongoingOrUpcoming()
+                    ->where('passenger_count', '>', $this->integer('capacity'))
+                    ->exists();
+
+                if ($hasConflict) {
+                    $validator->errors()->add(
+                        'capacity',
+                        'Existem viagens com mais passageiros do que a capacidade informada.'
+                    );
+                }
+            },
+        ];
     }
 }

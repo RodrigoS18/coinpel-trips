@@ -4,7 +4,7 @@
         ['label' => 'Motoristas', 'icon' => 'drivers', 'route' => 'drivers'],
         ['label' => 'Estatísticas', 'icon' => 'statistics'],
         ['label' => 'Veículos', 'icon' => 'bus', 'route' => 'vehicles'],
-        ['label' => 'Viagens', 'icon' => 'bus', 'document' => true],
+        ['label' => 'Viagens', 'icon' => 'bus', 'document' => true, 'route' => 'trips'],
         ['label' => 'Contratos', 'icon' => 'contracts'],
         ['label' => 'Pacotes', 'icon' => 'packages'],
     ];
@@ -23,7 +23,12 @@
                         @if ($active) aria-current="page" @endif
                         @class(['sidebar-item hover:bg-white/10', 'bg-nav-active' => $active])
                     >
-                        <img src="{{ asset('images/' . $module['icon'] . '.svg') }}" alt="" class="size-8 object-contain">
+                        <span class="relative grid size-8 place-items-center">
+                            <img src="{{ asset('images/' . $module['icon'] . '.svg') }}" alt="" class="size-8 object-contain">
+                            @isset($module['document'])
+                                <img src="{{ asset('images/trip-document.svg') }}" alt="" class="absolute right-0 bottom-1">
+                            @endisset
+                        </span>
                         {{ $module['label'] }}
                     </a>
                 @else
@@ -34,9 +39,6 @@
                     >
                         <span class="relative grid size-8 place-items-center">
                             <img src="{{ asset('images/' . $module['icon'] . '.svg') }}" alt="">
-                            @isset($module['document'])
-                                <img src="{{ asset('images/trip-document.svg') }}" alt="" class="absolute right-0 bottom-1">
-                            @endisset
                         </span>
                         {{ $module['label'] }}
                     </span>
