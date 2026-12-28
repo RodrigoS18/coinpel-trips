@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -70,5 +72,12 @@ class Trip extends Model
             'ticket_price' => 'decimal:2',
             'passenger_count' => 'integer',
         ];
+    }
+
+    #[Scope]
+    protected function ongoingOrUpcoming(Builder $query): void
+    {
+        $query->where('status', '!=', self::STATUS_CANCELLED)
+            ->where('arrival_at', '>', now());
     }
 }

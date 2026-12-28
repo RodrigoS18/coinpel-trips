@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Validator;
 
 class UpdateDriverRequest extends StoreDriverRequest
 {
@@ -42,5 +43,51 @@ class UpdateDriverRequest extends StoreDriverRequest
         ];
 
         return $rules;
+    }
+
+    public function after(): array
+    {
+        return [
+            function (Validator $validator) {
+                if ($validator->errors()->isNotEmpty()) {
+                    return;
+                }
+
+                $driver = $this->route('driver');
+
+                $trips = $driver->trips()->ongoingOrUpcoming();
+
+                // Impede a remoção da CNH com viagens em aberto.
+                if (! $this->boolean('has_driver_license')) {
+                    if ($trips->exists()) {
+                        $validator->errors()->add(
+                            'has_driver_license',
+                            'O motorista possui viagens agendadas ou em andamento.'
+                        );
+                    }
+
+                    return;
+                }
+
+                $expirationDate = $this->date('license_expiration_date');
+
+                if (! $expirationDate) {
+                    $validator->errors()->add(
+                        'license_expiration_date',
+                        'Informe a validade da CNH.'
+                    );
+
+                    return;
+                }
+
+                // Verifica se a CNH permanece válida até a última chegada.
+                if ($trips->whereDate('arrival_at', '>', $expirationDate)->exists()) {
+                    $validator->errors()->add(
+                        'license_expiration_date',
+                        'A CNH deve permanecer válida até a conclusão das viagens vinculadas.'
+                    );
+                }
+            },
+        ];
     }
 }

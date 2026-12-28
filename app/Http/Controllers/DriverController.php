@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreDriverRequest;
 use App\Http\Requests\UpdateDriverRequest;
 use App\Models\Driver;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -125,13 +126,24 @@ class DriverController extends Controller
     public function destroy(Driver $driver): RedirectResponse
     {
         $photoPath = $driver->profile_photo_path;
-        $deleted = $driver->delete();
+
+        try {
+            $deleted = $driver->delete();
+        } catch (QueryException $exception) {
+            if ((string) $exception->getCode() !== '23503') {
+                throw $exception;
+            }
+
+            return redirect()->route('drivers.index')
+                ->with('error', 'Não é possível excluir um motorista com viagens vinculadas.');
+        }
 
         if (! $deleted) {
-            return back()
+            return redirect()->route('drivers.index')
                 ->with('error', 'Não foi possível excluir o motorista.');
         }
 
+        // Remove a fotografia somente após excluir o motorista.
         if (! $this->deleteProfilePhoto($photoPath)) {
             return redirect()->route('drivers.index')
                 ->with('error', 'Motorista excluído, mas houve uma falha ao remover a fotografia.');
