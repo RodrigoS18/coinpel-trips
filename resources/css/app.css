@@ -173,6 +173,15 @@
         width: 164px;
     }
 
+    .admin-table [data-action-list] {
+        width: min(230px, 80vw);
+    }
+
+    /* Na edição sem JS, a pergunta de exclusão precisa de uma linha inteira. */
+    [data-panel-body] header form:has([data-confirm-fallback]) {
+        @apply col-span-full flex items-center justify-end;
+    }
+
     .trip-row [data-action-list] {
         width: 186px;
     }
@@ -229,5 +238,10 @@
     [data-row-actions].opens-up [data-action-list] {
         top: auto;
         bottom: calc(50% + 14px);
+    }
+
+    [data-row-actions] .profile-options {
+        top: calc(100% + 10px);
+        width: min(260px, 90vw);
     }
 }

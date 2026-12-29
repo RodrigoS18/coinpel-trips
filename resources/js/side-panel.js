@@ -5,7 +5,7 @@ if (standalone) {
     // Acesso direto ou retorno da validação: o Laravel já entregou a página completa.
     standalone.querySelector('[aria-invalid="true"]')?.focus();
     document.addEventListener('keydown', (event) => {
-        if (event.key === 'Escape' && !event.defaultPrevented && !document.querySelector('dialog[open]')) {
+        if (event.key === 'Escape' && !event.defaultPrevented && !document.querySelector('dialog[open], [data-row-actions][open]')) {
             standalone.querySelector('[data-panel-close]')?.click();
         }
     });

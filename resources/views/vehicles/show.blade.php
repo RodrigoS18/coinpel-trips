@@ -13,12 +13,24 @@
 
     <article class="mx-auto max-w-4xl lg:pt-2">
         <a href="{{ route('vehicles.index') }}" class="inline-flex min-h-11 items-center gap-2 text-primary hover:underline">
-            <span aria-hidden="true">←</span> Voltar para veículos
+            <svg aria-hidden="true" class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m10 5-7 7 7 7M3 12h17" />
+            </svg>
+            Voltar para veículos
         </a>
 
         <header class="mt-4 flex flex-wrap items-center gap-4 border-b border-divider pb-6">
             <span class="grid size-14 shrink-0 place-items-center rounded-full bg-primary">
-                <img src="{{ asset('images/bus.svg') }}" alt="">
+                @if (preg_match('/^van\b/iu', trim($vehicle->vehicle_type)))
+                    <svg aria-hidden="true" class="size-8 text-violet-200" viewBox="0 0 32 32" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M9 22H5V11a2 2 0 0 1 2-2h13l7 7v6h-4m-10 0h6M18 9v7h9M9 13h4" />
+                        <circle cx="11" cy="22" r="2" /><circle cx="21" cy="22" r="2" />
+                    </svg>
+                @else
+                    <img src="{{ asset('images/bus.svg') }}" alt="">
+                @endif
             </span>
             <div class="min-w-0 flex-1">
                 <p class="text-sm text-data">Nome de identificação</p>

@@ -3,13 +3,16 @@
         title="Motoristas"
         :create-url="route('drivers.create')"
         search-placeholder="Pesquisar motorista"
+        filter-label="Habilitação"
     >
         + Adicionar motorista
     </x-list-toolbar>
 
     <ul aria-label="Motoristas cadastrados" class="mt-4 grid gap-5 md:grid-cols-2 xl:mt-[17px] xl:mr-[17px] xl:ml-[7px]">
         @forelse ($drivers as $driver)
-            <li class="driver-card relative flex items-start rounded-control bg-white shadow-card transition-colors
+            <li data-search-name="{{ $driver->name }}"
+                data-search-category="{{ $driver->has_driver_license ? 'Com CNH' : 'Sem CNH' }}"
+                class="driver-card relative flex items-start rounded-control bg-white shadow-card transition-colors
                 hover:bg-primary/5 focus-within:bg-primary/5 motion-reduce:transition-none">
                 <a href="{{ route('drivers.show', $driver) }}" data-panel-open
                     class="flex min-h-[118px] min-w-0 flex-1 items-center gap-3 self-stretch rounded-control

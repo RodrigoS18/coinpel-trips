@@ -2,18 +2,30 @@
 
 namespace Tests\Feature;
 
-// use Illuminate\Foundation\Testing\RefreshDatabase;
-use Tests\TestCase;
+use PHPUnit\Framework\Attributes\Test;
+use Tests\DatabaseTestCase;
 
-class ExampleTest extends TestCase
+class ExampleTest extends DatabaseTestCase
 {
-    /**
-     * A basic test example.
-     */
-    public function test_the_application_returns_a_successful_response(): void
+    #[Test]
+    public function guests_are_redirected_to_login(): void
     {
         $response = $this->get('/');
 
-        $response->assertStatus(200);
+        $response->assertRedirectToRoute('login');
+
+        $this->assertGuest();
+    }
+
+    #[Test]
+    public function authenticated_users_are_redirected_to_vehicles(): void
+    {
+        $user = $this->user();
+
+        $response = $this->actingAs($user)->get('/');
+
+        $response->assertRedirectToRoute('vehicles.index');
+
+        $this->assertAuthenticatedAs($user);
     }
 }

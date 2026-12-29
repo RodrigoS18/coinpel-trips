@@ -3,6 +3,7 @@
         title="Veículos"
         :create-url="route('vehicles.create')"
         search-placeholder="Pesquisar veículo"
+        filter-label="Tipo de veículo"
     >
         + Adicionar veículo
     </x-list-toolbar>
@@ -42,7 +43,7 @@
 
         <tbody class="max-md:block">
             @forelse ($vehicles as $vehicle)
-                <tr class="vehicle-row">
+                <tr class="vehicle-row" data-search-name="{{ $vehicle->name }}" data-search-category="{{ $vehicle->vehicle_type }}">
                     @foreach ($columns as $field => $label)
                         <td class="min-w-0 wrap-anywhere">
                             <span aria-hidden="true" class="block text-sm font-normal text-data md:hidden">

@@ -1,6 +1,6 @@
 @php
     $modules = [
-        ['label' => 'Clientes', 'icon' => 'clients'],
+        ['label' => 'Usuários', 'icon' => 'profile-users', 'route' => 'admins'],
         ['label' => 'Motoristas', 'icon' => 'drivers', 'route' => 'drivers'],
         ['label' => 'Estatísticas', 'icon' => 'statistics'],
         ['label' => 'Veículos', 'icon' => 'bus', 'route' => 'vehicles'],
@@ -15,6 +15,7 @@
 
     <ul class="mt-[31px] space-y-2 lg:space-y-[24px]">
         @foreach ($modules as $module)
+            @continue(($module['route'] ?? null) === 'admins' && auth()->user()->cannot('viewAny', \App\Models\User::class))
             <li @class(['lg:pt-1' => isset($module['document'])])>
                 @isset($module['route'])
                     @php($active = request()->routeIs($module['route'] . '.*'))
@@ -24,7 +25,8 @@
                         @class(['sidebar-item hover:bg-white/10', 'bg-nav-active' => $active])
                     >
                         <span class="relative grid size-8 place-items-center">
-                            <img src="{{ asset('images/' . $module['icon'] . '.svg') }}" alt="" class="size-8 object-contain">
+                            <img src="{{ asset('images/' . $module['icon'] . '.svg') }}" alt=""
+                                @class(['brightness-0 invert' => $module['route'] === 'admins', 'size-8 object-contain' => $module['route'] !== 'admins'])>
                             @isset($module['document'])
                                 <img src="{{ asset('images/trip-document.svg') }}" alt="" class="absolute right-0 bottom-1">
                             @endisset
