@@ -19,6 +19,11 @@ class UpdateAdminRequest extends StoreAdminRequest
 
         unset($rules['password']);
 
+        $rules['remove_photo'] = ['sometimes', 'boolean'];
+        if ($this->boolean('remove_photo')) {
+            $rules['profile_photo'][] = 'prohibited';
+        }
+
         $rules['email'] = [
             'required',
             'email',

@@ -25,33 +25,29 @@
             </div>
         </aside>
 
-        <header class="grid h-16 grid-cols-[88px_1fr_88px] items-center bg-primary px-2 text-white lg:hidden">
-            <button
-                id="open-navigation"
-                hidden
-                type="button"
-                aria-label="Abrir menu de navegação"
-                aria-haspopup="dialog"
-                aria-controls="mobile-navigation"
-                class="grid size-12 place-items-center rounded-control hover:bg-white/10 focus-visible:outline-white"
-            >
-                <span aria-hidden="true" class="grid w-6 gap-1.5">
-                    <span class="h-0.5 rounded-full bg-current"></span>
-                    <span class="h-0.5 rounded-full bg-current"></span>
-                    <span class="h-0.5 rounded-full bg-current"></span>
-                </span>
-            </button>
-            <noscript>
-                <a href="#modules" class="grid size-12 place-items-center text-sm">Menu</a>
-            </noscript>
-            <img src="{{ asset('images/coinpel.png') }}" alt="Coinpel" width="72" class="justify-self-center">
+        <header class="grid h-16 grid-cols-[48px_1fr_48px] items-center bg-primary px-2 text-white lg:hidden">
             <div class="flex items-center">
-                <button type="button" disabled aria-label="Notificações indisponíveis"
-                    title="Notificações em desenvolvimento" class="grid size-11 place-items-center opacity-70">
-                    <img src="{{ asset('images/notifications.svg') }}" alt="" class="brightness-0 invert">
+                <button
+                    id="open-navigation"
+                    hidden
+                    type="button"
+                    aria-label="Abrir menu de navegação"
+                    aria-haspopup="dialog"
+                    aria-controls="mobile-navigation"
+                    class="grid size-12 shrink-0 place-items-center rounded-control hover:bg-white/10 focus-visible:outline-white"
+                >
+                    <span aria-hidden="true" class="grid h-[18px] w-6 grid-rows-3 content-center gap-1.5">
+                        <span class="h-0.5 w-full rounded-full bg-current"></span>
+                        <span class="h-0.5 w-full rounded-full bg-current"></span>
+                        <span class="h-0.5 w-full rounded-full bg-current"></span>
+                    </span>
                 </button>
-                <x-profile-menu mobile />
+                <noscript>
+                    <a href="#modules" class="grid size-12 place-items-center text-sm">Menu</a>
+                </noscript>
             </div>
+            <img src="{{ asset('images/coinpel.png') }}" alt="Coinpel" width="72" class="justify-self-center">
+            <x-profile-menu mobile />
         </header>
 
         <dialog
@@ -69,7 +65,7 @@
 
         <main id="content" tabindex="-1" class="min-w-0 flex-1 px-gutter py-5 outline-none md:py-[30px]">
             @unless (request()->routeIs('*.index'))
-                <div class="mb-4 hidden justify-end lg:flex">
+                <div class="mb-4 hidden justify-end lg:flex lg:pr-[9px]">
                     <x-profile-menu />
                 </div>
             @endunless
@@ -88,10 +84,14 @@
             {{ $slot }}
         </main>
         <noscript>
-            <nav id="modules" aria-label="Módulos" class="flex justify-evenly bg-primary text-white lg:hidden">
-                <a href="{{ route('vehicles.index') }}" class="p-4">Veículos</a>
-                <a href="{{ route('drivers.index') }}" class="p-4">Motoristas</a>
-                <a href="{{ route('trips.index') }}" class="p-4">Viagens</a>
+            <nav id="modules" aria-label="Módulos" class="flex flex-wrap justify-evenly bg-primary text-white lg:hidden">
+                <a href="{{ route('vehicles.index') }}" class="px-2 py-4">Veículos</a>
+                <a href="{{ route('drivers.index') }}" class="px-2 py-4">Motoristas</a>
+                <a href="{{ route('trips.index') }}" class="px-2 py-4">Viagens</a>
+                @can('viewAny', \App\Models\User::class)
+                    <a href="{{ route('admins.index') }}" class="px-2 py-4"
+                        @if (request()->routeIs('admins.*')) aria-current="page" @endif>Usuários</a>
+                @endcan
             </nav>
         </noscript>
     </div>

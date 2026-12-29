@@ -1,5 +1,5 @@
 <x-layouts.app title="Usuários">
-    <x-list-toolbar title="Usuários" search-placeholder="Pesquisar usuário">
+    <x-list-toolbar title="Usuários" search-placeholder="Pesquisar usuário" filter-label="Nível de acesso">
         @can('create', \App\Models\User::class)
             <a href="{{ route('admins.create') }}" data-panel-open
                 class="primary-button flex-1 max-lg:min-h-12 md:flex-none">+ Adicionar usuário</a>
@@ -24,11 +24,12 @@
         </thead>
         <tbody class="max-md:block">
             @forelse ($admins as $admin)
-                <tr class="vehicle-row">
+                <tr class="vehicle-row" data-search-name="{{ $admin->name }}" data-search-category="{{ $admin->isSuperAdmin() ? 'Administrador Geral' : 'Administrador' }}">
                     <td class="min-w-0 wrap-anywhere">
                         @can('view', $admin)
-                            <a href="{{ route('admins.show', $admin) }}" class="vehicle-link" data-panel-open>
-                                <span class="sr-only">Ver detalhes de </span>{{ $admin->name }}
+                            <a href="{{ route('admins.show', $admin) }}" class="vehicle-link flex items-center gap-2" data-panel-open>
+                                <x-user-avatar :user="$admin" />
+                                <span class="min-w-0 wrap-anywhere"><span class="sr-only">Ver detalhes de </span>{{ $admin->name }}</span>
                             </a>
                         @else
                             {{ $admin->name }}

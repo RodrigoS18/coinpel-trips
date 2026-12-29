@@ -37,6 +37,13 @@ class StoreAdminRequest extends FormRequest
                     }
                 },
             ],
+
+            'profile_photo' => [
+                'nullable',
+                'image',
+                'mimes:jpg,jpeg,png,webp',
+                'max:'.(User::MAX_PHOTO_SIZE_MB * 1024),
+            ],
         ];
     }
 }

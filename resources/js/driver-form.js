@@ -12,6 +12,9 @@ function setupDriverForm(root) {
         if (photo.complete && !photo.naturalWidth) photo.hidden = true;
     }
 
+    const userPhoto = root.querySelector('[data-user-photo-field]');
+    if (userPhoto) setupPreview(userPhoto);
+
     const form = root.querySelector('[data-driver-form]');
     if (!form) return;
 
@@ -97,13 +100,13 @@ function maskDigits(input, mask, label) {
     format();
 }
 
-function setupPreview(form) {
-    const input = form.elements.profile_photo;
+function setupPreview(container) {
+    const input = container.querySelector('input[name="profile_photo"]');
     const maxSizeMB = Number(input.dataset.maxSizeMb);
-    const maxSizeBytes = maxSizeMB * 1024 * 1024
-    const preview = form.querySelector('[data-photo-preview]');
-    const status = form.querySelector('#photo-status');
-    const clear = form.querySelector('[data-clear-photo]');
+    const maxSizeBytes = maxSizeMB * 1024 * 1024;
+    const preview = container.querySelector('[data-photo-preview]');
+    const status = container.querySelector('#photo-status');
+    const clear = container.querySelector('[data-clear-photo]');
 
     // Sem JS, o seletor nativo continua mostrando o nome do arquivo escolhido.
     input.className = 'peer sr-only';

@@ -1,6 +1,6 @@
-@props(['title', 'createUrl' => null, 'searchPlaceholder'])
+@props(['title', 'createUrl' => null, 'searchPlaceholder', 'filterLabel'])
 
-<header class="flex flex-wrap items-start gap-3 lg:min-h-[51px] lg:gap-2.5">
+<header class="flex flex-wrap items-start gap-3 lg:min-h-[51px] lg:items-center lg:gap-2.5 lg:pr-[9px]">
     <h1 @class(['text-xl font-medium text-heading max-lg:w-full', 'lg:sr-only' => ! $slot->isEmpty()])>
         {{ $title }}
     </h1>
@@ -13,38 +13,36 @@
         {{ $slot }}
     @endif
 
-    {{-- Os controles ficam inativos até existirem as respectivas ações. --}}
-    <button
-        type="button"
-        disabled
-        title="Filtros em desenvolvimento"
-        class="min-h-12 w-1/3 max-w-28 rounded-control bg-white font-medium text-muted shadow-control lg:min-h-control"
-    >
-        Filtrar
-    </button>
+    <details data-list-filters hidden class="relative z-20 w-1/3 max-w-28">
+        <summary class="grid min-h-12 list-none place-items-center rounded-control bg-white font-medium
+            shadow-control lg:min-h-control [&::-webkit-details-marker]:hidden">Filtrar</summary>
+        <div @class([
+            'absolute mt-2 grid w-56 max-w-[85vw] gap-3 rounded-control bg-white p-3 shadow-action',
+            'right-0 sm:right-auto' => $createUrl || ! $slot->isEmpty(),
+            'left-0' => ! $createUrl && $slot->isEmpty(),
+        ])>
+            <label for="list-filter" class="text-sm font-medium">{{ $filterLabel }}</label>
+            <select id="list-filter" data-list-filter class="min-h-11 w-full rounded-control border border-divider px-2">
+                <option value="">Todos</option>
+            </select>
+            <button type="button" data-clear-filters class="secondary-button text-sm">Limpar pesquisa e filtro</button>
+        </div>
+    </details>
 
-    <div class="ml-auto hidden items-start gap-3 md:flex xl:gap-[25px]">
-        <div class="relative">
+    <div class="ml-auto flex w-full items-center gap-3 md:w-auto xl:gap-[25px]">
+        <div class="relative w-full md:w-auto">
             <input
                 type="search"
+                data-list-search
                 disabled
                 aria-label="{{ $searchPlaceholder }}"
                 placeholder="{{ $searchPlaceholder }}"
-                title="Busca em desenvolvimento"
-                class="h-control w-60 rounded-control pr-10 pl-gutter shadow-control placeholder:text-placeholder lg:w-48 xl:w-[336px]"
+                class="h-12 w-full rounded-control pr-10 pl-gutter shadow-control placeholder:text-placeholder md:h-control md:w-60 lg:w-48 xl:w-[336px]"
             >
             <img src="{{ asset('images/search.svg') }}" alt="" class="pointer-events-none absolute top-1/2 right-4 -translate-y-1/2">
         </div>
 
-        <button
-            type="button"
-            disabled
-            aria-label="Notificações indisponíveis"
-            title="Notificações em desenvolvimento"
-            class="mt-1 hidden opacity-60 grayscale lg:block"
-        >
-            <img src="{{ asset('images/notifications.svg') }}" alt="">
-        </button>
         <x-profile-menu />
     </div>
 </header>
+<p role="status" data-search-status class="sr-only py-8 text-center text-data"></p>

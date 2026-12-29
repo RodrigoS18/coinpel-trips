@@ -8,11 +8,17 @@ use App\Http\Requests\UpdateAdminRequest;
 use App\Models\User;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
+use League\Flysystem\FilesystemException;
+use Symfony\Component\HttpFoundation\StreamedResponse;
+use Throwable;
 
 class AdminController extends Controller
 {
@@ -34,11 +40,12 @@ class AdminController extends Controller
 
     public function store(StoreAdminRequest $request): RedirectResponse
     {
-        $validated = $request->validated();
+        $validated = $request->safe()->except(['profile_photo']);
         $actorId = auth()->id();
+        $newPhoto = $this->uploadPhoto($request->file('profile_photo'));
 
         try {
-            $admin = DB::transaction(function () use ($validated, $actorId) {
+            $admin = DB::transaction(function () use ($validated, $actorId, $newPhoto) {
                 $actor = User::whereKey($actorId)
                     ->lockForUpdate()
                     ->first();
@@ -48,14 +55,26 @@ class AdminController extends Controller
 
                 Gate::forUser($actor)->authorize('create', User::class);
 
-                return User::create($validated);
+                $admin = new User($validated);
+                $admin->profile_photo_path = $newPhoto;
+                if (! $admin->save()) {
+                    throw ValidationException::withMessages(['name' => 'Não foi possível cadastrar o usuário.']);
+                }
+
+                return $admin;
             });
         } catch (UniqueConstraintViolationException $exception) {
+            $this->deletePhoto($newPhoto);
+
             return back()
                 ->withInput($request->only(['name', 'email']))
                 ->withErrors([
                     'email' => 'Este e-mail já está cadastrado.',
                 ]);
+        } catch (Throwable $exception) {
+            $this->deletePhoto($newPhoto);
+
+            throw $exception;
         }
 
         return redirect()->route('admins.index')
@@ -83,20 +102,41 @@ class AdminController extends Controller
 
     public function update(UpdateAdminRequest $request, User $admin): RedirectResponse
     {
-        $validated = $request->validated();
+        $validated = $request->safe()->except(['profile_photo', 'remove_photo']);
+        $newPhoto = $this->uploadPhoto($request->file('profile_photo'));
+        $remove = $request->boolean('remove_photo');
+        $oldPhoto = null;
 
-        $updated = DB::transaction(function () use ($admin, $validated) {
-            [$actor, $target] = $this->getLockedUsers($admin);
+        try {
+            $updated = DB::transaction(function () use ($admin, $validated, $newPhoto, $remove, &$oldPhoto) {
+                [$actor, $target] = $this->getLockedUsers($admin);
+                Gate::forUser($actor)->authorize('update', $target);
 
-            Gate::forUser($actor)->authorize('update', $target);
+                if ($newPhoto || $remove) {
+                    $oldPhoto = $target->profile_photo_path;
+                    $target->profile_photo_path = $newPhoto;
+                }
 
-            return $target->update($validated);
-        });
+                return $target->update($validated);
+            });
+        } catch (Throwable $exception) {
+            $this->deletePhoto($newPhoto);
+
+            throw $exception;
+        }
 
         if (! $updated) {
+            $this->deletePhoto($newPhoto);
+
             return back()
                 ->withInput($request->only(['name', 'email']))
                 ->with('error', 'Não foi possível atualizar o usuário.');
+        }
+
+        // A foto anterior só pode ser removida depois da confirmação no banco.
+        if (! $this->deletePhoto($oldPhoto)) {
+            return redirect()->route('admins.index')
+                ->with('error', 'Usuário atualizado, mas não foi possível remover a fotografia anterior.');
         }
 
         return redirect()->route('admins.index')
@@ -105,10 +145,13 @@ class AdminController extends Controller
 
     public function destroy(User $admin): RedirectResponse
     {
-        $deleted = DB::transaction(function () use ($admin) {
+        $photo = null;
+        $deleted = DB::transaction(function () use ($admin, &$photo) {
             [$actor, $target] = $this->getLockedUsers($admin);
 
             Gate::forUser($actor)->authorize('delete', $target);
+
+            $photo = $target->profile_photo_path;
 
             return $target->delete();
         });
@@ -118,8 +161,64 @@ class AdminController extends Controller
                 ->with('error', 'Não foi possível excluir o usuário.');
         }
 
+        if (! $this->deletePhoto($photo)) {
+            return redirect()->route('admins.index')
+                ->with('error', 'Usuário excluído, mas não foi possível remover a fotografia.');
+        }
+
         return redirect()->route('admins.index')
             ->with('success', "Usuário {$admin->name} excluído com sucesso!");
+    }
+
+    public function photo(User $admin): StreamedResponse
+    {
+        Gate::authorize('view', $admin);
+        $disk = Storage::disk('local');
+        $path = $admin->profile_photo_path;
+
+        abort_unless($path && $disk->exists($path), 404);
+
+        return $disk->response($path, null, ['Cache-Control' => 'private, no-store']);
+    }
+
+    private function uploadPhoto(?UploadedFile $photo): ?string
+    {
+        if (! $photo) {
+            return null;
+        }
+
+        $name = $photo->hashName();
+        try {
+            $path = $photo->storeAs('users', $name, 'local');
+            if ($path !== false) {
+                return $path;
+            }
+        } catch (FilesystemException $exception) {
+            Log::warning('Falha ao gravar fotografia de usuário.');
+        }
+
+        $this->deletePhoto('users/'.$name);
+
+        throw ValidationException::withMessages(['profile_photo' => 'Não foi possível salvar a fotografia.']);
+    }
+
+    private function deletePhoto(?string $path): bool
+    {
+        if (! $path) {
+            return true;
+        }
+
+        try {
+            if (Storage::disk('local')->delete($path)) {
+                return true;
+            }
+        } catch (FilesystemException $exception) {
+            // A falha deve ser registrada sem expor o caminho privado.
+        }
+
+        Log::warning('Falha ao remover fotografia de usuário.');
+
+        return false;
     }
 
     public function promote(User $admin): RedirectResponse

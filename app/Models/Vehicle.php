@@ -19,6 +19,8 @@ class Vehicle extends Model
 
     public const MAX_CAPACITY = 100;
 
+    public const SEAT_TYPES = ['Convencional', 'Semi-Leito'];
+
     public function trips(): HasMany
     {
         return $this->hasMany(Trip::class);

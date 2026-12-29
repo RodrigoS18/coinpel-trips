@@ -49,13 +49,18 @@
         required
     />
 
-    <x-input
-        name="seat_type"
-        label="Tipo de assento"
-        :value="$vehicle->seat_type ?? null"
-        maxlength="255"
-        required
-    />
+    @php
+        $currentSeat = $vehicle->seat_type ?? null;
+        $seatTypes = \App\Models\Vehicle::SEAT_TYPES;
+        if ($currentSeat && ! in_array($currentSeat, $seatTypes, true)) {
+            $seatTypes[] = $currentSeat;
+        }
+    @endphp
+    <x-trip-select name="seat_type" label="Tipo de assento">
+        @foreach ($seatTypes as $seat)
+            <option value="{{ $seat }}" @selected(old('seat_type', $currentSeat) === $seat)>{{ $seat }}</option>
+        @endforeach
+    </x-trip-select>
 
     <x-input
         name="year"

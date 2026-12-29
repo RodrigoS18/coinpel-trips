@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Models\Vehicle;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
 
@@ -12,6 +13,9 @@ class UpdateVehicleRequest extends StoreVehicleRequest
         $vehicle = $this->route('vehicle');
 
         $rules = parent::rules();
+
+        // Um valor legado pode ser mantido no próprio veículo.
+        $rules['seat_type'] = ['required', 'string', 'max:255', Rule::in([...Vehicle::SEAT_TYPES, $vehicle->seat_type])];
 
         $rules['name'] = [
             'required',

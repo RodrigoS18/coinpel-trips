@@ -1,5 +1,5 @@
 <x-layouts.app title="Viagens">
-    <x-list-toolbar title="Viagens" :create-url="route('trips.create')" search-placeholder="Pesquisar viagem">
+    <x-list-toolbar title="Viagens" :create-url="route('trips.create')" search-placeholder="Pesquisar viagem" filter-label="Finalidade">
         + Adicionar viagem
     </x-list-toolbar>
 
@@ -31,7 +31,7 @@
         </thead>
         <tbody class="max-xl:block">
             @forelse ($trips as $trip)
-                <tr class="trip-row">
+                <tr class="trip-row" data-search-name="{{ $trip->name }}" data-search-category="{{ $trip->trip_type }}">
                     <td class="max-xl:col-span-2 max-xl:pr-12">
                         <x-trip-status :trip="$trip" />
                     </td>

@@ -41,6 +41,9 @@ Route::middleware(['auth', 'auth.session'])->group(function () {
         Route::resource('trips', TripController::class);
         Route::resource('admins', AdminController::class);
 
+        Route::get('/admins/{admin}/photo', [AdminController::class, 'photo'])
+            ->name('admins.photo');
+
         Route::get('/drivers/{driver}/photo', [DriverController::class, 'photo'])
             ->name('drivers.photo');
 
