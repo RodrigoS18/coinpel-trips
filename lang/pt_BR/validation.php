@@ -212,7 +212,7 @@ return [
         'profile_photo' => 'foto de perfil',
 
         // Viagens
-        'trip_type' => 'finalidade da viagem',,
+        'trip_type' => 'finalidade da viagem',
         'origin' => 'origem',
         'destination' => 'destino',
         'departure_at' => 'data e horário de partida',
