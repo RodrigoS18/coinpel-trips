@@ -25,7 +25,7 @@
             </div>
         </aside>
 
-        <header class="grid h-16 grid-cols-[48px_1fr_48px] items-center bg-primary px-2 text-white lg:hidden">
+        <header class="grid h-16 grid-cols-[88px_1fr_88px] items-center bg-primary px-2 text-white lg:hidden">
             <button
                 id="open-navigation"
                 hidden
@@ -45,15 +45,13 @@
                 <a href="#modules" class="grid size-12 place-items-center text-sm">Menu</a>
             </noscript>
             <img src="{{ asset('images/coinpel.png') }}" alt="Coinpel" width="72" class="justify-self-center">
-            <button
-                type="button"
-                disabled
-                aria-label="Notificações indisponíveis"
-                title="Notificações em desenvolvimento"
-                class="grid size-12 place-items-center opacity-70"
-            >
-                <img src="{{ asset('images/notifications.svg') }}" alt="" class="brightness-0 invert">
-            </button>
+            <div class="flex items-center">
+                <button type="button" disabled aria-label="Notificações indisponíveis"
+                    title="Notificações em desenvolvimento" class="grid size-11 place-items-center opacity-70">
+                    <img src="{{ asset('images/notifications.svg') }}" alt="" class="brightness-0 invert">
+                </button>
+                <x-profile-menu mobile />
+            </div>
         </header>
 
         <dialog
@@ -70,6 +68,11 @@
         </dialog>
 
         <main id="content" tabindex="-1" class="min-w-0 flex-1 px-gutter py-5 outline-none md:py-[30px]">
+            @unless (request()->routeIs('*.index'))
+                <div class="mb-4 hidden justify-end lg:flex">
+                    <x-profile-menu />
+                </div>
+            @endunless
             @if (session('success'))
                 <p role="status" class="mb-5 rounded-control bg-green-50 p-3 wrap-anywhere text-green-900">
                     {{ session('success') }}
